@@ -1,0 +1,11 @@
+<div class="ingredient-row">
+  <div class="field-pair">
+    <div><%= row.label :ingredient_name, "Ingredient" %><%= row.text_field :ingredient_name, maxlength: 80, placeholder: "Garlic" %></div>
+    <div><%= row.label :quantity %><%= row.text_field :quantity, maxlength: 60, placeholder: "2 cloves" %></div>
+  </div>
+  <% if row.object.persisted? %>
+    <div class="checkbox"><%= row.check_box :_destroy, checked: row.object.marked_for_destruction? %><%= row.label :_destroy, "Remove this ingredient" %></div>
+  <% else %>
+    <button type="button" class="quiet" data-remove-ingredient hidden>Remove row</button>
+  <% end %>
+</div>

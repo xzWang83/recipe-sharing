@@ -1,0 +1,6 @@
+<% content_for :title, "Edit comment" %>
+<section class="panel narrow">
+  <h1>Edit comment</h1>
+  <%= render "form", recipe: @recipe, comment: @comment %>
+  <p><%= link_to "Cancel", recipe_path(@recipe, anchor: "comments") %></p>
+</section>

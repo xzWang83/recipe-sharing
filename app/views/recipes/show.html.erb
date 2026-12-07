@@ -1,0 +1,55 @@
+<% content_for :title, @recipe.title %>
+<p><%= link_to "← Browse recipes", recipes_path %></p>
+<header class="hero">
+  <p class="meta"><%= @recipe.difficulty %> · <%= @recipe.minutes %> min · By <%= @recipe.user.name %></p>
+  <h1><%= @recipe.title %></h1>
+  <p><%= @recipe.description %></p>
+  <div class="actions">
+    <% if current_user %>
+      <% if @favorited %>
+        <%= button_to "Remove favorite", recipe_favorite_path(@recipe), method: :delete, class: "secondary" %>
+      <% else %>
+        <%= button_to "Save to favorites", recipe_favorite_path(@recipe) %>
+      <% end %>
+    <% end %>
+    <% if current_user == @recipe.user %>
+      <%= link_to "Edit recipe", edit_recipe_path(@recipe), class: "button secondary" %>
+      <%= button_to "Delete recipe", @recipe, method: :delete, class: "danger",
+        form: { onsubmit: "return confirm('Delete this recipe and its comments?')" } %>
+    <% end %>
+  </div>
+</header>
+<div class="recipe-body">
+  <section class="panel">
+    <h2>Ingredients</h2>
+    <ul class="ingredients">
+      <% @recipe.recipe_ingredients.each do |row| %>
+        <li><strong><%= row.quantity %></strong> <%= row.ingredient.name %></li>
+      <% end %>
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Instructions</h2>
+    <div class="preserve"><%= @recipe.instructions %></div>
+  </section>
+</div>
+<section id="comments" class="panel">
+  <h2>Comments</h2>
+  <% @comments.each do |comment| %>
+    <article class="comment">
+      <strong><%= comment.user.name %></strong>
+      <p class="preserve"><%= comment.body %></p>
+      <% if current_user == comment.user %>
+        <div class="actions">
+          <%= link_to "Edit comment", edit_recipe_comment_path(@recipe, comment) %>
+          <%= button_to "Delete comment", recipe_comment_path(@recipe, comment), method: :delete, class: "danger" %>
+        </div>
+      <% end %>
+    </article>
+  <% end %>
+  <% if current_user %>
+    <%= render "comments/form", recipe: @recipe, comment: @comment %>
+  <% else %>
+    <p><%= link_to "Log in", new_session_path %> to leave a comment or save this recipe.</p>
+  <% end %>
+</section>

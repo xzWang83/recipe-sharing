@@ -1,0 +1,4 @@
+* text=auto
+*.rb text eol=lf
+Dockerfile text eol=lf
+bin/rails text eol=lf

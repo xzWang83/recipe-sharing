@@ -1,0 +1,14 @@
+<section class="hero">
+  <h1>Find your next recipe</h1>
+  <p>Browse recipes from home cooks and share what you make.</p>
+</section>
+<%= form_with url: recipes_path, method: :get, class: "filters panel" do |form| %>
+  <div><%= form.label :query, "Recipe title" %><%= form.search_field :query, value: @filters[:query], placeholder: "Lemon or lentils" %></div>
+  <div><%= form.label :ingredient %><%= form.search_field :ingredient, value: @filters[:ingredient], placeholder: "Garlic" %></div>
+  <div><%= form.label :difficulty %><%= form.select :difficulty, options_for_select(Recipe::DIFFICULTIES, @filters[:difficulty]), include_blank: "Any difficulty" %></div>
+  <div><%= form.label :max_minutes, "Maximum minutes" %><%= form.number_field :max_minutes, value: @filters[:max_minutes], min: 1, max: 1440 %></div>
+  <%= form.submit "Search" %>
+  <%= link_to "Clear", recipes_path if @filters.values.any?(&:present?) %>
+<% end %>
+<h2>Recipes</h2>
+<%= render "recipes/list", recipes: @recipes, empty_message: "No recipes match. Try clearing a filter or sharing a recipe." %>

@@ -1,0 +1,6 @@
+<%= render "shared/errors", record: comment %>
+<%= form_with model: [recipe, comment], class: "stack" do |form| %>
+  <%= form.label :body, "Your comment" %>
+  <%= form.text_area :body, rows: 4, required: true, maxlength: 2000 %>
+  <%= form.submit comment.persisted? ? "Save comment" : "Post comment" %>
+<% end %>

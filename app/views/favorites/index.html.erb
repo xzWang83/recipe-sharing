@@ -1,0 +1,4 @@
+<% content_for :title, "Favorites" %>
+<h1>Your favorites</h1>
+<%= render "recipes/list", recipes: @recipes, empty_message: "Save a recipe to find it here." %>
+<p><%= link_to "Browse recipes", recipes_path %></p>

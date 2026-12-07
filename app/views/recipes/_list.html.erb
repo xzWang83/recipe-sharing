@@ -1,0 +1,14 @@
+<% if recipes.any? %>
+  <div class="cards">
+    <% recipes.each do |recipe| %>
+      <article class="card">
+        <p class="meta"><%= recipe.difficulty %> · <%= recipe.minutes %> min</p>
+        <h3><%= link_to recipe.title, recipe %></h3>
+        <p><%= recipe.description %></p>
+        <p class="meta">By <%= recipe.user.name %></p>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p class="panel"><%= empty_message %></p>
+<% end %>

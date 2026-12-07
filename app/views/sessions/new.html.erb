@@ -1,0 +1,10 @@
+<% content_for :title, "Log in" %>
+<section class="panel narrow">
+  <h1>Log in</h1>
+  <%= form_with scope: :session, url: session_path, class: "stack" do |form| %>
+    <%= form.label :email %><%= form.email_field :email, required: true, autocomplete: "email" %>
+    <%= form.label :password %><%= form.password_field :password, required: true, autocomplete: "current-password" %>
+    <%= form.submit "Log in" %>
+  <% end %>
+  <p>New here? <%= link_to "Create an account", new_account_path %>.</p>
+</section>
