@@ -4,13 +4,23 @@ DIY Recipe is a Ruby on Rails app for sharing recipes, discovering dishes by ing
 
 ![DIY Recipe home page with sample recipes](docs/home.png)
 
-## 1. Install Ruby
+## 1. Choose a setup method
 
-Use **Ruby 3.4.13**, the version in `.ruby-version`. You also need Bundler, a terminal, a modern web browser, and internet access for the first installation. Rails and SQLite are installed by Bundler from the project's Gemfile. The app uses a local SQLite file, so there is no database service to configure.
+The most consistent setup on **macOS (Intel or Apple Silicon), Windows, and Linux** is Docker. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), open a terminal in this project directory, and run:
+
+```sh
+docker compose up --build
+```
+
+When Rails starts, open [http://127.0.0.1:3000](http://127.0.0.1:3000). The first build downloads the Ruby image and project gems. Recipe data is kept in the `recipe_storage` Docker volume, so it survives container restarts. Stop the app with **Ctrl+C**; start it again with `docker compose up`. No host Ruby, Rails, SQLite, Xcode tools, MSYS2, or database server is needed for this method.
+
+To remove the containers while keeping recipe data, run `docker compose down`. Only use `docker compose down -v` when you intentionally want to delete the local recipe database and start over.
+
+To run without Docker, install **Ruby 3.2.2** as described below. Rails 8.1 supports Ruby 3.2 or newer, and the Gemfile accepts supported Ruby versions from 3.2 through 4.0. The `.ruby-version` file selects 3.2.2 as a broadly available baseline. You also need Bundler, a terminal, a modern web browser, and internet access for the first installation. Rails and SQLite are installed by Bundler; there is no database service to configure.
 
 ### Windows PowerShell
 
-1. Download and run **Ruby+Devkit 3.4.13** from the [RubyInstaller archives](https://rubyinstaller.org/downloads/archives/). Choose the installer for your machine's architecture. Install to a path without spaces, such as `C:\Ruby34-x64`, and enable the option to add Ruby to PATH.
+1. Download and run **Ruby+Devkit 3.2.2** from the [RubyInstaller archives](https://rubyinstaller.org/downloads/archives/). Choose the installer for your machine's architecture. Install to a path without spaces, such as `C:\Ruby32-x64`, and enable the option to add Ruby to PATH.
 2. Complete the MSYS2 and development toolchain setup at the end of the installer. If you skipped it, open a fresh PowerShell, run `ridk install`, and follow the prompts to install MSYS2 and the development toolchain.
 3. Restart VS Code or open a new terminal so it picks up the updated PATH. If you use Ubuntu through WSL, follow the Ubuntu instructions inside the WSL terminal instead.
 
@@ -21,7 +31,7 @@ Run `xcode-select --install` if the Command Line Tools are missing. With [Homebr
 ```sh
 brew install rbenv ruby-build openssl@3 libyaml readline sqlite pkgconf
 eval "$(rbenv init - zsh)"
-rbenv install -s 3.4.13
+rbenv install -s 3.2.2
 ```
 
 To configure rbenv for new terminals, run `rbenv init` and follow its shell setup instructions.
@@ -37,7 +47,7 @@ git clone https://github.com/rbenv/rbenv.git ~/.rbenv
 git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
 export PATH="$HOME/.rbenv/bin:$PATH"
 eval "$(rbenv init - bash)"
-rbenv install -s 3.4.13
+rbenv install -s 3.2.2
 ```
 
 If rbenv or ruby-build is already installed, use the existing installation and skip its clone command. For other Linux distributions, install the corresponding build packages from the [ruby-build setup guide](https://github.com/rbenv/ruby-build/wiki#suggested-build-environment), then use rbenv to install the same Ruby version.
@@ -54,7 +64,7 @@ bundle -v
 bundle install
 ```
 
-Confirm that `ruby -v` shows Ruby 3.4.13. If you use rbenv, it reads the project's `.ruby-version` once you enter the project folder. If `bundle` is missing, run `gem install bundler` and retry. If Bundler reports that the lockfile lacks your platform, run `ruby -e 'puts Gem::Platform.local'`, then run `bundle lock --add-platform YOUR_PLATFORM` using the printed value and retry `bundle install`.
+Confirm that `ruby -v` shows Ruby 3.2.2 (or another version accepted by the Gemfile). If you use rbenv, it reads the project's `.ruby-version` once you enter the project folder. If `bundle` is missing, run `gem install bundler` and retry. The lockfile includes Windows, Intel/Apple Silicon macOS, and Intel/ARM Linux platforms. If Bundler still reports that your platform is missing, run `ruby -e 'puts Gem::Platform.local'`, then run `bundle lock --add-platform YOUR_PLATFORM` using the printed value and retry `bundle install`.
 
 ## 3. Prepare the database and start Rails
 
@@ -74,8 +84,10 @@ You can browse without an account. The seed data includes two users, three recip
 
 | Demo user | Email | Local password |
 | --- | --- | --- |
-| Maya | `maya@example.com` | `PantryDemo2026!` |
-| Leo | `leo@example.com` | `PantryDemo2026!` |
+| Maya | `maya@example.com` | `TestUser-123` |
+| Leo | `leo@example.com` | `TestUser-123` |
+
+If you already ran the app with an earlier version of these demo accounts, run `bundle exec ruby bin/rails db:seed` again to update their passwords. Existing recipes, comments, and favorites are preserved.
 
 1. **Browse and filter.** On the home page, enter `garlic` as the ingredient and `30` as the maximum minutes, then click **Search**. Open **Lemon Garlic Pasta** to see its quantities, instructions, and comments.
 2. **Create or edit a recipe.** Log in as Maya, then use **Share a recipe**. Enter a title, description, difficulty, total minutes, at least one ingredient with its quantity, and cooking instructions. Use **Add ingredient** to add rows. Publish the recipe, then use **Edit recipe** or **Delete recipe** on its detail page. Maya can also edit the sample pasta recipe.

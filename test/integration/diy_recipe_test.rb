@@ -1,7 +1,7 @@
 require "test_helper"
 
-class PantryPagesTest < ActionDispatch::IntegrationTest
-  PASSWORD = "test-password-2026"
+class DiyRecipeTest < ActionDispatch::IntegrationTest
+  PASSWORD = "TestUser-123"
 
   setup do
     @owner = User.create!(name: "Owner", email: "owner@example.com", password: PASSWORD)

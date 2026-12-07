@@ -2,17 +2,17 @@ demo_password = ENV["DEMO_PASSWORD"].presence
 if Rails.env.production? && demo_password.nil?
   abort "Set DEMO_PASSWORD for the sample accounts before running db:seed in production."
 end
-demo_password ||= "PantryDemo2026!"
+demo_password ||= "TestUser-123"
 
-maya = User.find_or_create_by!(email: "maya@example.com") do |user|
-  user.name = "Maya Chen"
-  user.password = demo_password
-end
+maya = User.find_or_initialize_by(email: "maya@example.com")
+maya.name ||= "Maya Chen"
+maya.password = demo_password
+maya.save!
 
-leo = User.find_or_create_by!(email: "leo@example.com") do |user|
-  user.name = "Leo Rivera"
-  user.password = demo_password
-end
+leo = User.find_or_initialize_by(email: "leo@example.com")
+leo.name ||= "Leo Rivera"
+leo.password = demo_password
+leo.save!
 
 recipes = [
   {
