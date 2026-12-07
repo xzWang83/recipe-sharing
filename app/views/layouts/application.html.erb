@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <title><%= content_for?(:title) ? "#{yield(:title)} | Pantry Pages" : "Pantry Pages" %></title>
+    <title><%= content_for?(:title) ? "#{yield(:title)} | DIY Recipe" : "DIY Recipe" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -10,7 +10,7 @@
   <body>
     <header class="site-header">
       <nav class="wrap nav" aria-label="Main navigation">
-        <%= link_to "Pantry Pages", root_path, class: "brand" %>
+        <%= link_to "DIY Recipe", root_path, class: "brand" %>
         <div class="nav-links">
           <%= link_to "Browse", recipes_path %>
           <% if current_user %>

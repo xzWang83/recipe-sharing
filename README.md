@@ -1,110 +1,118 @@
-# Pantry Pages
+# DIY Recipe
 
-Pantry Pages is a Rails recipe-sharing application for CSEN 278 Assignment 6, Option B.
+DIY Recipe is a Ruby on Rails app for sharing recipes, discovering dishes by ingredient, and saving favorites. It was built for CSEN 278 Assignment 6, Option B.
 
-## Features
+![DIY Recipe home page with sample recipes](docs/home.png)
 
-- Browse recipes and combine filters for title, ingredient, difficulty, and maximum cooking time.
-- Sign up, log in, and log out. Rails sessions persist sign-in and bcrypt hashes passwords.
-- Publish, read, edit, and delete recipes with multiple measured ingredients.
-- Post, read, edit, and delete comments on recipe pages.
-- Save and remove favorites and view a private favorites page.
-- Controllers enforce recipe and comment ownership. Invalid forms show validation errors.
+## 1. Install Ruby
 
-## Models
+Use **Ruby 3.4.13**, the version in `.ruby-version`. You also need Bundler, a terminal, a modern web browser, and internet access for the first installation. Rails and SQLite are installed by Bundler from the project's Gemfile. The app uses a local SQLite file, so there is no database service to configure.
+
+### Windows PowerShell
+
+1. Download and run **Ruby+Devkit 3.4.13** from the [RubyInstaller archives](https://rubyinstaller.org/downloads/archives/). Choose the installer for your machine's architecture. Install to a path without spaces, such as `C:\Ruby34-x64`, and enable the option to add Ruby to PATH.
+2. Complete the MSYS2 and development toolchain setup at the end of the installer. If you skipped it, open a fresh PowerShell, run `ridk install`, and follow the prompts to install MSYS2 and the development toolchain.
+3. Restart VS Code or open a new terminal so it picks up the updated PATH. If you use Ubuntu through WSL, follow the Ubuntu instructions inside the WSL terminal instead.
+
+### macOS
+
+Run `xcode-select --install` if the Command Line Tools are missing. With [Homebrew](https://brew.sh/) installed, run the following in Terminal. These shell commands assume macOS's default zsh.
+
+```sh
+brew install rbenv ruby-build openssl@3 libyaml readline sqlite pkgconf
+eval "$(rbenv init - zsh)"
+rbenv install -s 3.4.13
+```
+
+To configure rbenv for new terminals, run `rbenv init` and follow its shell setup instructions.
+
+### Ubuntu / Debian Linux (including Ubuntu on WSL)
+
+Install build dependencies and set up [rbenv](https://github.com/rbenv/rbenv#installation) with [ruby-build](https://github.com/rbenv/ruby-build#readme). The example uses Bash.
+
+```sh
+sudo apt update
+sudo apt install -y build-essential git curl libssl-dev libreadline-dev zlib1g-dev libyaml-dev libffi-dev libgmp-dev libsqlite3-dev pkg-config
+git clone https://github.com/rbenv/rbenv.git ~/.rbenv
+git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
+export PATH="$HOME/.rbenv/bin:$PATH"
+eval "$(rbenv init - bash)"
+rbenv install -s 3.4.13
+```
+
+If rbenv or ruby-build is already installed, use the existing installation and skip its clone command. For other Linux distributions, install the corresponding build packages from the [ruby-build setup guide](https://github.com/rbenv/ruby-build/wiki#suggested-build-environment), then use rbenv to install the same Ruby version.
+
+## 2. Open the project and install gems
+
+Unzip the project if you received it as an archive. In VS Code, choose **File → Open Folder** and open the directory containing `Gemfile`, `app`, and `db`. Choose **Terminal → New Terminal**. You can also use a standalone terminal and run `cd` with the path to that directory.
+
+Run the following commands in the project directory on any of the platforms above.
+
+```sh
+ruby -v
+bundle -v
+bundle install
+```
+
+Confirm that `ruby -v` shows Ruby 3.4.13. If you use rbenv, it reads the project's `.ruby-version` once you enter the project folder. If `bundle` is missing, run `gem install bundler` and retry. If Bundler reports that the lockfile lacks your platform, run `ruby -e 'puts Gem::Platform.local'`, then run `bundle lock --add-platform YOUR_PLATFORM` using the printed value and retry `bundle install`.
+
+## 3. Prepare the database and start Rails
+
+From the same directory, run these commands one at a time.
+
+```sh
+bundle exec ruby bin/rails db:prepare
+bundle exec ruby bin/rails db:seed
+bundle exec ruby bin/rails server -b 127.0.0.1 -p 3000
+```
+
+When Puma reports that it is listening, open [http://127.0.0.1:3000](http://127.0.0.1:3000). Leave the terminal open while you use the site. Press **Ctrl+C** in that terminal to stop it. On subsequent runs, start with the server command. Run `db:prepare` again after pulling a change that adds migrations. Your local recipes, accounts, comments and favorites are stored in `storage/development.sqlite3`.
+
+## 4. Try the app
+
+You can browse without an account. The seed data includes two users, three recipes, fifteen measured ingredient entries, three comments and two favorites.
+
+| Demo user | Email | Local password |
+| --- | --- | --- |
+| Maya | `maya@example.com` | `PantryDemo2026!` |
+| Leo | `leo@example.com` | `PantryDemo2026!` |
+
+1. **Browse and filter.** On the home page, enter `garlic` as the ingredient and `30` as the maximum minutes, then click **Search**. Open **Lemon Garlic Pasta** to see its quantities, instructions, and comments.
+2. **Create or edit a recipe.** Log in as Maya, then use **Share a recipe**. Enter a title, description, difficulty, total minutes, at least one ingredient with its quantity, and cooking instructions. Use **Add ingredient** to add rows. Publish the recipe, then use **Edit recipe** or **Delete recipe** on its detail page. Maya can also edit the sample pasta recipe.
+3. **Try comments and permissions.** Log out and log in as Leo. Open the pasta recipe, post a comment, then edit or delete your own comment. Leo can edit his sample comment on the page. The recipe itself belongs to Maya.
+4. **Save a favorite.** On a recipe page, click **Save to favorites** and open **Favorites** in the navigation bar. Use **Remove favorite** on the recipe page to remove it from your list.
+5. **Create your own account.** Use **Log out**, then **Sign up**. Enter a name, a valid email address, and a password of at least eight characters. Use this account to try the same workflow with your own content.
+
+## Troubleshooting
+
+| Symptom | What to do |
+| --- | --- |
+| Ruby or Bundler is missing in VS Code | Close and reopen VS Code after installing Ruby. Check `ruby -v` and `bundle -v` again from the project directory. |
+| Bundler cannot find the Gemfile | Change to the directory containing `Gemfile` and rerun the command. |
+| A native gem fails to build | Complete the MSYS2 toolchain setup on Windows or install the build packages for your macOS/Linux environment, then retry `bundle install`. |
+| Rails reports pending migrations or a missing database | Run `bundle exec ruby bin/rails db:prepare`, then restart Rails. |
+| The home page has no sample recipes | Run `bundle exec ruby bin/rails db:seed` and refresh the page. |
+| Port 3000 is already in use | Stop your existing Rails server or start a second instance on port 3001 with `bundle exec ruby bin/rails server -b 127.0.0.1 -p 3001 -P tmp/pids/rails-3001.pid`. Open `http://127.0.0.1:3001`. |
+
+## Tests
+
+Run the Rails integration tests from the project directory. They use a separate test database and cover account sessions, recipe and comment CRUD, ownership checks, filtering, and favorites.
+
+```sh
+bundle exec ruby bin/rails test
+```
+
+## Models and associations
 
 | Model | Associations |
 | --- | --- |
 | User | Has many recipes, comments, and favorites. Has many favorite recipes through favorites. |
 | Recipe | Belongs to a user. Has many comments, favorites, and recipe ingredients. Has many ingredients through recipe ingredients. |
 | Ingredient | Has many recipe ingredients and recipes through them. |
-| RecipeIngredient | Joins recipes and ingredients and stores quantity. |
+| RecipeIngredient | Belongs to a recipe and an ingredient. Stores the amount used in that recipe. |
 | Comment | Belongs to a recipe and its author. |
-| Favorite | Joins one user to one recipe with a database uniqueness constraint. |
-
-## Run locally
-
-Install Ruby 3.4.13 and Bundler. On Windows, use RubyInstaller **Ruby+Devkit 3.4.13** in a directory without spaces and complete the MSYS2 setup (`ridk install`) for native gems. From the directory containing the Gemfile, run the same commands in PowerShell or a Unix shell.
-
-```sh
-bundle install
-bundle exec ruby bin/rails db:prepare
-bundle exec ruby bin/rails db:seed
-bundle exec ruby bin/rails server -b 127.0.0.1
-```
-
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The local dataset includes two users, three recipes, fifteen recipe ingredient rows, three comments, and two favorites.
-
-| Demo user | Email | Local password |
-| --- | --- | --- |
-| Maya | maya@example.com | PantryDemo2026! |
-| Leo | leo@example.com | PantryDemo2026! |
-
-Maya owns Lemon Garlic Pasta, while Leo owns the first comment under it. Log in as Maya to edit the recipe and save another recipe. Log in as Leo to edit his comment. Search for garlic with a 30-minute limit to find Lemon Garlic Pasta.
-
-```sh
-bundle exec ruby bin/rails test
-```
-
-## Screenshot
-
-![Recipe browser with the sample dataset](docs/home.png)
-
-## Push to GitHub
-
-Create an empty repository named `recipe-sharing` on GitHub. If the downloaded folder has no Git history, run `git init -b main`, `git add .`, and `git commit -m "Build Pantry Pages recipe sharing app"` first. Replace `YOUR_GITHUB_NAME` with your username and run:
-
-```sh
-git remote add origin https://github.com/YOUR_GITHUB_NAME/recipe-sharing.git
-git push -u origin main
-```
-
-If `origin` already exists, use `git remote -v` to verify its URL. For a private repository, give the instructor access and use an authenticated EC2 clone, for example via a read-only deploy key.
-
-## Deploy to AWS EC2
-
-1. In EC2, launch an Amazon Linux 2023 **x86_64** instance with a public IP and an SSH key pair. In its security group, allow SSH (TCP 22) from your IP and HTTP (TCP 80) from the internet so the instructor can reach it. Keep the PEM private.
-2. In a Unix terminal, restrict the key with `chmod 400 recipe-key.pem`. In Windows, keep the key in a private user folder and restrict its file permissions to your account if SSH reports that the key is too open. Connect using the instance's real public IPv4 address.
-
-   ```sh
-   ssh -i recipe-key.pem ec2-user@YOUR_EC2_PUBLIC_IP
-   ```
-
-3. On EC2, install Git and Docker, then clone and build the app.
-
-   ```sh
-   sudo dnf install -y git docker
-   sudo systemctl enable --now docker
-   git clone https://github.com/YOUR_GITHUB_NAME/recipe-sharing.git
-   cd recipe-sharing
-   sudo docker build -t pantry-pages .
-   ```
-
-4. Store the app secret and the public host in an environment file outside the repo. Replace the placeholder public IP with the real value. Create a persistent volume and run the app. Container port 3000 publishes to EC2 port 80.
-
-   ```sh
-   umask 077
-   printf 'SECRET_KEY_BASE=%s\nAPP_HOST=%s\n' "$(openssl rand -hex 64)" 'YOUR_EC2_PUBLIC_IP' > ~/pantry.env
-   sudo docker volume create pantry-data
-   sudo docker run -d --name pantry-pages --restart unless-stopped \
-     --env-file "$HOME/pantry.env" -p 80:3000 \
-     -v pantry-data:/app/storage pantry-pages
-   ```
-
-5. After the health endpoint responds, seed the sample dataset once. Choose a new demo password and enter it at the hidden prompt. The existing sample account passwords are preserved on subsequent seed runs.
-
-   ```sh
-   curl -f -H "Host: YOUR_EC2_PUBLIC_IP" http://localhost/up
-   read -rsp 'New demo password: ' DEMO_PASSWORD
-   echo
-   sudo docker exec -e "DEMO_PASSWORD=$DEMO_PASSWORD" pantry-pages bundle exec ruby bin/rails db:seed
-   unset DEMO_PASSWORD
-   ```
-
-6. From outside EC2, open `http://YOUR_EC2_PUBLIC_IP/` and `http://YOUR_EC2_PUBLIC_IP/up`. If a check fails, inspect `sudo docker logs pantry-pages`. Submit the real GitHub repository URL and the working EC2 URL, and keep EC2 reachable during grading.
-
-This HTTP configuration is for the course demo. Use throwaway credentials there. For an HTTPS deployment, put a TLS-terminating proxy or load balancer in front, set `HTTPS_ONLY=1` and set `APP_HOST` to the public hostname. SQLite lives in the named Docker volume on one instance.
+| Favorite | Links one user to one recipe. The database prevents duplicate favorites for a user and recipe. |
 
 ## Known limitations
 
-The application uses SQLite for a single-instance deployment. It has no email verification, password recovery, uploads, or admin role. Demo users have the same permissions as any registered user. Adding more than the initial ingredient row in a recipe form requires JavaScript.
+The app uses SQLite, and it has no email verification, password recovery, image uploads, or admin role. Demo users have the same permissions as other registered users. JavaScript is needed to add extra ingredient rows in the recipe editor.
